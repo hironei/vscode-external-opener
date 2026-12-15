@@ -139,6 +139,11 @@
 
 配布するときは、VSIX の元になったコミット（`git rev-parse HEAD`）と、VSIX の SHA256（PowerShell の `Get-FileHash -Algorithm SHA256 <ファイル名>.vsix`）を組にして記録し、`install.bat` と同じフォルダに VSIX を置いて渡します。
 
+リリース用の ZIP は、`npm ci` の後にリポジトリ直下の `publish.bat` で作ります。
+
+- `publish.bat`: VSIX を作り、VSIX・`install.bat`・`README.md`・`LICENSE` をまとめた `artifact\external-opener-v<バージョン>.zip` を作ります。ZIP に入れたファイルは `publish\external-opener-v<バージョン>\` にも残ります。最後に ZIP の SHA256 を表示します。Git と GitHub の操作は行いません。
+- `publish.bat clean`: 中断したビルドの残り（`publish\.staging` と作りかけの ZIP）だけを削除します。完成した ZIP とその作成元のフォルダは残します。
+
 ## ライセンス
 
 Apache License 2.0 です。詳細は `LICENSE` を参照してください。

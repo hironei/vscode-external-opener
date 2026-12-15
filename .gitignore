@@ -5,6 +5,10 @@
 .orca/
 .coord/
 
+# Release outputs (publish.bat)
+/artifact/
+/publish/
+
 # Logs
 logs
 *.log
