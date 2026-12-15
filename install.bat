@@ -38,7 +38,7 @@ if not "%SystemRoot:<=%"=="%SystemRoot%" goto :no_cli
 if not "%SystemRoot:>=%"=="%SystemRoot%" goto :no_cli
 if not "%SystemRoot:|=%"=="%SystemRoot%" goto :no_cli
 if not exist "%SystemRoot%\System32\where.exe" goto :no_cli
-for /f "delims=" %%C in ('""%SystemRoot%\System32\where.exe" "$PATH:code.cmd" 2^>nul"') do if not defined CODE_CMD set "CAND=%%C" & call :check_candidate
+for /f "delims=" %%C in ('call "%SystemRoot%\System32\where.exe" "$PATH:code.cmd" 2^>nul') do if not defined CODE_CMD set "CAND=%%C" & call :check_candidate
 if defined CODE_CMD goto :have_cli
 goto :no_cli
 
