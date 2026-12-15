@@ -1,0 +1,76 @@
+{
+  "name": "external-opener",
+  "displayName": "External Opener",
+  "description": "許可した拡張子のファイルを、エクスプローラーの通常の開く操作で Windows の関連付けアプリで開きます。",
+  "version": "0.1.0",
+  "publisher": "hironei",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hironei/vscode-external-opener"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "信頼されていないワークスペースでは、ファイルを外部アプリで起動する機能を無効にします。"
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onCustomEditor:externalOpener.editor"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "externalOpener.editor",
+        "displayName": "External Opener (Windows associated app)",
+        "selector": [
+          {
+            "filenamePattern": "*"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "configuration": {
+      "title": "External Opener",
+      "properties": {
+        "externalOpener.allowedExtensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "application",
+          "description": "外部アプリで開くことを許可する拡張子（先頭のドットなし）。例: [\"xlsx\", \"docx\", \"pptx\", \"pdf\"]。実行形式やスクリプトなどは、ここに書いても開けません。ユーザー設定でのみ有効です。"
+        }
+      }
+    }
+  },
+  "files": [
+    "src/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "typecheck": "tsc -p jsconfig.json",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "7.0.2"
+  }
+}
