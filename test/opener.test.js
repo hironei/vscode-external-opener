@@ -336,6 +336,22 @@ test('共有ガード: 書き込み後の読み直しで記録が見つからな
   await assert.rejects(stale.claim('C:\\a.pdf'), /確認できませんでした/);
 });
 
+test('共有ガード: 未来時刻の記録は有効とみなさない（時計の巻き戻り）', async () => {
+  // 書き込み前に未来時刻の記録があっても重複扱いせず、確保できる
+  const store = new Map([['externalOpener.recentLaunches', { 'c:\\a.pdf': { at: 1000 + 10000, id: 'other' } }]]);
+  const g = createSharedGuard({ get: (k, d) => store.get(k) ?? d, update: async (k, v) => { store.set(k, v); } }, () => 1000, () => 'mine');
+  assert.strictEqual(await g.claim('C:\\a.pdf'), 'ok');
+  assert.strictEqual(store.get('externalOpener.recentLaunches')['c:\\a.pdf'].id, 'mine');
+  // 読み直しで未来時刻の他者の記録しか見つからなければ確認失敗
+  let written = false;
+  const future = createSharedGuard({
+    get: (k, d) => (k === 'externalOpener.recentLaunches' && written ? { 'c:\\a.pdf': { at: 1000 + 10000, id: 'other' } } : d),
+    update: async () => { written = true; },
+  }, () => 1000, () => 'mine');
+  await assert.rejects(future.claim('C:\\a.pdf'), /確認できませんでした/);
+  assert.strictEqual(future.pendingCount, 0);
+});
+
 test('共有ガード: update の失敗・get の例外は claim が reject する', async () => {
   const bad = createSharedGuard({ get: (k, d) => d, update: async () => { throw new Error('u'); } }, () => 1, () => 'i');
   await assert.rejects(bad.claim('C:\\a.pdf'), /u/);

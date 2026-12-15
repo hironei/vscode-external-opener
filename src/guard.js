@@ -82,11 +82,21 @@ function createSharedGuard(storage, now = Date.now, newId = () => require('node:
     return result;
   }
 
+  /**
+   * 有効な記録か。経過時間が 0 以上 WINDOW_MS 未満のものだけを有効とする
+   * （時計が戻った場合などの未来時刻の記録は無効）。
+   * @param {Claim | undefined} c
+   */
+  function isLive(c) {
+    if (!c || typeof c.at !== 'number') return false;
+    const d = now() - c.at;
+    return d >= 0 && d < WINDOW_MS;
+  }
+
   /** 期限切れを除き、上限内に収める。 @param {Record<string, Claim>} entries */
   function prune(entries) {
-    const t = now();
     const kept = Object.entries(entries)
-      .filter(([, c]) => t - c.at < WINDOW_MS && c.at <= t)
+      .filter(([, c]) => isLive(c))
       .sort((a, b) => a[1].at - b[1].at)
       .slice(-(MAX_ENTRIES - 1));
     return Object.fromEntries(kept);
@@ -101,7 +111,7 @@ function createSharedGuard(storage, now = Date.now, newId = () => require('node:
     async claim(p) {
       const k = p.toLowerCase();
       const current = load()[k];
-      if (current && now() - current.at < WINDOW_MS) return 'recent';
+      if (isLive(current)) return 'recent';
       const id = newId();
       const next = prune(load());
       next[k] = { at: now(), id };
@@ -112,8 +122,8 @@ function createSharedGuard(storage, now = Date.now, newId = () => require('node:
         const stored = load()[k];
         if (stored?.id === id) return 'ok';
         mine.delete(k);
-        // 他の起動の有効な記録があれば重複。記録が見つからなければ確認失敗として扱う。
-        if (stored && now() - stored.at < WINDOW_MS) return 'recent';
+        // 他の起動の有効な記録があれば重複。有効な記録が見つからなければ確認失敗として扱う。
+        if (isLive(stored)) return 'recent';
         throw new Error('保存した記録を読み直して確認できませんでした');
       } catch (e) {
         mine.delete(k);
