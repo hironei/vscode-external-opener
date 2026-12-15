@@ -32,7 +32,12 @@ function activate(context) {
   /** @type {vscode.CustomReadonlyEditorProvider} */
   const provider = {
     openCustomDocument: (uri) => ({ uri, dispose() {} }),
-    resolveCustomEditor: (document, panel, token) => handle(document, panel, token),
+    // VS Code がエディタの表示（Webview の割り当て）を終える前にタブを閉じると、
+    // 「Unable to open … OverlayWebview has been disposed」のエラーになる。
+    // そのため、この呼び出しはすぐに返し、処理は次のイベントループの周回で始める。
+    resolveCustomEditor: (document, panel, token) => {
+      setImmediate(() => { handle(document, panel, token).catch(() => {}); });
+    },
   };
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, { supportsMultipleEditorsPerDocument: true }),
