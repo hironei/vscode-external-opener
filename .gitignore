@@ -1,3 +1,10 @@
+# AI agent tool metadata
+.claude/
+.codex/
+.copilot/
+.orca/
+.coord/
+
 # Logs
 logs
 *.log
